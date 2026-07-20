@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InmoPro Mobile App</title>
+    
+    <style>
+        :root {
+            --primary: #1E293B;
+            --accent: #2563EB;
+            --accent-light: #EFF6FF;
+            --bg-body: #0F172A;
+            --card-bg: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        /* Envoltorio simulador de teléfono móvil */
+        .phone-container {
+            width: 100%;
+            max-width: 412px;
+            height: 840px;
+            background-color: #F8FAFC;
+            border-radius: 36px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #334155;
+        }
+
+        /* Pantallas */
+        .screen { display: none; height: 100%; flex-direction: column; }
+        .screen.active { display: flex; }
+
+        /* Login Móvil */
+        #login-screen {
+            background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+            color: white;
+            padding: 2.5rem 1.5rem;
+            justify-content: center;
+        }
+
+        .login-hero-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: #1E293B;
+            color: white;
+            margin-top: 0.4rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        /* Header App Móvil */
+        .app-header {
+            background: white;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Alerta Móvil */
+        .alert-toast {
+            background: #FEF3C7;
+            border-left: 4px solid var(--warning);
+            color: #92400E;
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-toast.hidden { display: none; }
+
+        /* Área de Contenido Scrollable */
+        .scroll-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.25rem;
+            padding-bottom: 90px;
+        }
+
+        /* Tarjetas Móviles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-img-banner {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 1rem;
+        }
+
+        .badge-status {
+            background: #DCFCE7;
+            color: #166534;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Botón Estilo Móvil */
+        .btn-mobile {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-action-sm {
+            background: var(--accent-light);
+            color: var(--accent);
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Galería de Fotografías Vertical */
+        .photo-grid-mobile {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .photo-card-mobile img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .photo-card-mobile p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 0.25rem;
+        }
+
+        /* Chat Móvil */
+        .chat-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 16px;
+            max-width: 80%;
+            font-size: 0.88rem;
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .chat-bubble.in { background: white; color: var(--text-main); border-bottom-left-radius: 4px; }
+        .chat-bubble.out { background: var(--accent); color: white; margin-left: auto; border-bottom-right-radius: 4px; }
+
+        /* Barra de Navegación Inferior (Bottom Bar) */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #E2E8F0;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .nav-icon { font-size: 1.3rem; }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+
+        <!-- Pantalla 1: Login Móvil -->
+        <div id="login-screen" class="screen active">
+            <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600" class="login-hero-img" alt="Edificio">
+            <h2 style="font-size: 1.6rem; font-weight: 800;">InmoPro</h2>
+            <p style="color: #94A3B8; font-size: 0.88rem; margin-bottom: 1.5rem;">Tu portal inmobiliario en la palma de tu mano.</p>
+            
+            <form id="login-form">
+                <label style="font-size: 0.8rem; color: #CBD5E1;">Correo electrónico</label>
+                <input type="email" class="form-input" value="propietario@ejemplo.com" required>
+
+                <label style="font-size: 0.8rem; color: #CBD5E1;">Contraseña</label>
+                <input type="password" class="form-input" value="123456" required>
+
+                <button type="submit" class="btn-mobile" style="margin-top: 0.5rem;">Iniciar Sesión</button>
+            </form>
+        </div>
+
+        <!-- Pantalla 2: App Móvil Principal -->
+        <div id="app-screen" class="screen">
+            
+            <!-- Header Móvil -->
+            <div class="app-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" class="user-avatar" alt="Usuario">
+                    <div>
+                        <h4 style="font-size: 0.9rem; color: var(--text-main);">Carlos Mendoza</h4>
+                        <p style="font-size: 0.72rem; color: var(--text-muted);">Propietario Apto 502</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="btn-action-sm" style="color: #EF4444; background: #FEF2F2;">Salir</button>
+            </div>
+
+            <!-- Toast / Alarma de Pago -->
+            <div id="payment-alert" class="alert-toast hidden">
+                <span>🔔 <strong>¡Pago Confirmado!</strong> Canon recibido ($2,500,000 COP).</span>
+                <button onclick="cerrarAlerta()" style="border:none; background:none; cursor:pointer;">✕</button>
+            </div>
+
+            <!-- Área de Contenido Variable -->
+            <div class="scroll-content">
+                
+                <!-- Sección 1: Inicio / Resumen -->
+                <section id="tab-home" class="tab-content active">
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600" class="card-img-banner" alt="Apartamento">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="font-size: 1.1rem;">Apto 502 - Torre Alfa</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted);">Calle 100 # 15-45, Bogotá</p>
+                            </div>
+                            <span class="badge-status">Arrendado</span>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: white;">
+                        <p style="font-size: 0.8rem; opacity: 0.8;">Canon Mensual Recibido</p>
+                        <h2 style="font-size: 1.8rem; margin: 0.4rem 0;">$2,500,000 COP</h2>
+                        <p style="font-size: 0.75rem; opacity: 0.9;">Arrendatario: Juan Pérez Gómez</p>
+                    </div>
+
+                    <button class="btn-mobile" onclick="simularPago()">⚡ Simular Alarma de Pago Canon</button>
+                </section>
+
+                <!-- Sección 2: Detalle Inmueble y Contrato -->
+                <section id="tab-inmueble" class="tab-content" style="display:none;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Ficha Inmobiliaria</h3>
+                    
+                    <div class="card">
+                        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem;">Detalles de Propiedad</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem;"><strong>Área:</strong> 85 m² (3 Hab, 2 Baños)</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem;"><strong>Matrícula:</strong> 50C-12345678</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);"><strong>Administración:</strong> $350,000 COP</p>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem;">Contrato de Arrendamiento</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem;"><strong>Vigencia:</strong> 01/01/2026 - 31/12/2026</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem;"><strong>Aseguradora:</strong> Seguros Alfa</p>
+                        <button class="btn-action-sm" style="width: 100%; text-align: center;" onclick="descargarTxt('Contrato_2026.txt', 'CONTRATO DE ARRENDAMIENTO 2026\nInmueble: Apto 502\nEstado: Vigente')">📄 Descargar Contrato PDF</button>
+                    </div>
+                </section>
+
+                <!-- Sección 3: Historial de Pagos -->
+                <section id="tab-pagos" class="tab-content" style="display:none;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Historial de Recibos</h3>
+                    
+                    <div class="card" id="lista-pagos">
+                        <div style="display:flex; justify-content:space-between; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9; margin-bottom: 0.75rem;">
+                            <div>
+                                <h4 style="font-size: 0.88rem;">Canon Julio 2026</h4>
+                                <small style="color: var(--text-muted);">05/07/2026</small>
+                            </div>
+                            <span style="font-weight: 700; color: var(--success); font-size: 0.9rem;">+$2,250,000</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <div>
+                                <h4 style="font-size: 0.88rem;">Canon Junio 2026</h4>
+                                <small style="color: var(--text-muted);">03/06/2026</small>
+                            </div>
+                            <span style="font-weight: 700; color: var(--success); font-size: 0.9rem;">+$2,250,000</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sección 4: Inspecciones y Fotos -->
+                <section id="tab-inspecciones" class="tab-content" style="display:none;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Galeria de Inspección</h3>
+                    
+                    <div class="card">
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.5rem;">Registro fotográfico del estado inicial de entrega del apartamento.</p>
+                        <div class="photo-grid-mobile">
+                            <div class="photo-card-mobile">
+                                <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400" alt="Sala">
+                                <p>Sala / Comedor</p>
+                            </div>
+                            <div class="photo-card-mobile">
+                                <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=400" alt="Cocina">
+                                <p>Cocina</p>
+                            </div>
+                            <div class="photo-card-mobile">
+                                <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400" alt="Baño">
+                                <p>Baño Principal</p>
+                            </div>
+                            <div class="photo-card-mobile">
+                                <img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?w=400" alt="Habitación">
+                                <p>Habitación</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sección 5: Chat Móvil -->
+                <section id="tab-chat" class="tab-content" style="display:none;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Asesor Inmobiliario</h3>
+                    
+                    <div id="chat-box" style="height: 380px; overflow-y: auto; display: flex; flex-direction: column;">
+                        <div class="chat-bubble in">Hola Carlos, ¿en qué podemos ayudarte con el Apto 502 hoy?</div>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <input type="text" id="chat-input" placeholder="Escribe un mensaje..." style="flex: 1; padding: 0.7rem; border-radius: 12px; border: 1px solid #CBD5E1; font-size: 0.85rem;">
+                        <button onclick="enviarMensaje()" class="btn-action-sm" style="background: var(--accent); color: white;">Enviar</button>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Navegación Inferior Estilo App Móvil -->
+            <nav class="bottom-nav">
+                <button class="nav-item active" onclick="switchNav('home', this)">
+                    <span class="nav-icon">🏠</span>
+                    <span>Inicio</span>
+                </button>
+                <button class="nav-item" onclick="switchNav('inmueble', this)">
+                    <span class="nav-icon">🏢</span>
+                    <span>Inmueble</span>
+                </button>
+                <button class="nav-item" onclick="switchNav('pagos', this)">
+                    <span class="nav-icon">💳</span>
+                    <span>Pagos</span>
+                </button>
+                <button class="nav-item" onclick="switchNav('inspecciones', this)">
+                    <span class="nav-icon">📸</span>
+                    <span>Fotos</span>
+                </button>
+                <button class="nav-item" onclick="switchNav('chat', this)">
+                    <span class="nav-icon">💬</span>
+                    <span>Chat</span>
+                </button>
+            </nav>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Login
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('app-screen').classList.add('active');
+            
+            setTimeout(() => {
+                document.getElementById('payment-alert').classList.remove('hidden');
+            }, 1500);
+        });
+
+        function logout() {
+            document.getElementById('app-screen').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+        }
+
+        // Navegación Bottom Bar
+        function switchNav(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            document.getElementById('tab-' + tabId).style.display = 'block';
+            btn.classList.add('active');
+        }
+
+        function cerrarAlerta() {
+            document.getElementById('payment-alert').classList.add('hidden');
+        }
+
+        // Simular Recibo de Pago
+        function simularPago() {
+            const hoy = new Date().toLocaleDateString();
+            const contenedor = document.getElementById('lista-pagos');
+            const nuevoPago = `
+                <div style="display:flex; justify-content:space-between; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9; margin-bottom: 0.75rem;">
+                    <div>
+                        <h4 style="font-size: 0.88rem;">Canon Mes Actual</h4>
+                        <small style="color: var(--text-muted);">${hoy}</small>
+                    </div>
+                    <span style="font-weight: 700; color: var(--success); font-size: 0.9rem;">+$2,250,000</span>
+                </div>
+            `;
+            contenedor.innerHTML = nuevoPago + contenedor.innerHTML;
+            document.getElementById('payment-alert').classList.remove('hidden');
+        }
+
+        // Descarga
+        function descargarTxt(nombre, contenido) {
+            const blob = new Blob([contenido], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = nombre;
+            a.click();
+        }
+
+        // Chat
+        function enviarMensaje() {
+            const input = document.getElementById('chat-input');
+            const mensaje = input.value.trim();
+            if (mensaje !== "") {
+                const box = document.getElementById('chat-box');
+                const nuevo = document.createElement('div');
+                nuevo.className = 'chat-bubble out';
+                nuevo.textContent = mensaje;
+                box.appendChild(nuevo);
+                input.value = "";
+                box.scrollTop = box.scrollHeight;
+
+                setTimeout(() => {
+                    const resp = document.createElement('div');
+                    resp.className = 'chat-bubble in';
+                    resp.textContent = 'Mensaje recibido. Un asesor de InmoPro se pondrá en contacto pronto.';
+                    box.appendChild(resp);
+                    box.scrollTop = box.scrollHeight;
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
